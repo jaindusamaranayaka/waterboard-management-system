@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { supabase } from '../../supabaseClient'
-import { Receipt, FileText, Loader2, AlertCircle } from 'lucide-react'
+import { Receipt, Download, Loader2, AlertCircle } from 'lucide-react'
+import { generateNWSDBBill } from '../../utils/generateNWSDBBill'
 
 export default function Billing() {
   const { session } = useOutletContext()
   const [bills, setBills] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [downloadingId, setDownloadingId] = useState(null)
 
   useEffect(() => {
     if (session?.user?.id) fetchBills(session.user.id)
@@ -36,6 +38,28 @@ export default function Billing() {
       }
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleDownloadBill = async (bill) => {
+    try {
+      setDownloadingId(bill.id)
+      
+      // Fetch the profile dynamically to include in the bill
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', session.user.id)
+        .single()
+        
+      if (error) throw error
+      
+      generateNWSDBBill(bill, profile)
+    } catch (err) {
+      console.error("Failed to generate bill PDF:", err)
+      alert("Failed to generate the bill PDF. Please try again.")
+    } finally {
+      setDownloadingId(null)
     }
   }
 
@@ -76,7 +100,7 @@ export default function Billing() {
               {bills.length > 0 ? bills.map((bill) => (
                 <tr key={bill.id} className="hover:bg-water-50/50 transition-colors">
                   <td className="px-6 py-4 font-medium text-water-800">
-                    #{bill.id.substring(0,8).toUpperCase()}
+                    #{String(bill.id).substring(0,8).toUpperCase()}
                   </td>
                   <td className="px-6 py-4 text-water-600">
                     {new Date(bill.issued_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric'})}
@@ -96,8 +120,17 @@ export default function Billing() {
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <button className="text-water-600 hover:text-water-900 font-medium p-2 rounded-lg hover:bg-water-100 transition-colors inline-flex items-center">
-                      <FileText className="w-4 h-4 mr-2" /> View
+                    <button 
+                      onClick={() => handleDownloadBill(bill)}
+                      disabled={downloadingId === bill.id}
+                      className="text-water-600 hover:text-water-900 font-bold p-2 rounded-lg hover:bg-water-100 transition-colors inline-flex items-center disabled:opacity-50"
+                    >
+                      {downloadingId === bill.id ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <Download className="w-4 h-4 mr-2" />
+                      )}
+                      Download PDF
                     </button>
                   </td>
                 </tr>

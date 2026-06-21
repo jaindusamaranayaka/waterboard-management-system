@@ -175,7 +175,30 @@ export default function Overview() {
         totalRevenue: sumRevenue
       })
       
-      setChartData(Object.values(groupedData))
+      const rawChartData = Object.values(groupedData)
+      const windowSize = 3
+      const finalizedChartData = rawChartData.map((d, index) => {
+        let trendValue = d.liters_consumed
+        if (index >= windowSize - 1) {
+          let windowSum = 0
+          for (let i = 0; i < windowSize; i++) {
+            windowSum += rawChartData[index - i].liters_consumed
+          }
+          trendValue = windowSum / windowSize
+        } else if (index > 0) {
+          let windowSum = 0
+          for (let i = 0; i <= index; i++) {
+            windowSum += rawChartData[index - i].liters_consumed
+          }
+          trendValue = windowSum / (index + 1)
+        }
+        return {
+          ...d,
+          trend_liters: Number(trendValue.toFixed(1))
+        }
+      })
+
+      setChartData(finalizedChartData)
       setIntensityMatrix(matrix)
       setMaxIntensity(currentMax)
       setCalendarData(calDataMap)
@@ -266,30 +289,44 @@ export default function Overview() {
                     <stop offset="95%" stopColor="#2563eb" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
+                {/* Engineering Graph Sheet Style Grid */}
+                <CartesianGrid strokeDasharray="3 3" vertical={true} stroke="#cbd5e1" strokeOpacity={0.6} />
                 <XAxis 
                   dataKey="displayDate" 
-                  tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
-                  axisLine={false}
-                  tickLine={false}
+                  tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }}
+                  axisLine={true}
+                  tickLine={true}
                 />
                 <YAxis 
-                  tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
-                  axisLine={false}
-                  tickLine={false}
+                  tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }}
+                  axisLine={true}
+                  tickLine={true}
                 />
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                 <Tooltip 
                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                   itemStyle={{ fontWeight: 'bold', color: '#1e293b' }}
                 />
+                {/* Real Data Area */}
                 <Area 
                   type="monotone" 
                   dataKey="liters_consumed" 
+                  name="Actual (L)"
                   stroke="#2563eb" 
                   strokeWidth={3}
                   fillOpacity={1} 
                   fill="url(#colorLiters)" 
                   activeDot={{ r: 8, fill: '#1e40af', stroke: '#fff', strokeWidth: 3 }}
+                />
+                {/* Trend Line (Dashed, distinct color, no fill) */}
+                <Area 
+                  type="monotone" 
+                  dataKey="trend_liters" 
+                  name="Trend (SMA)"
+                  stroke="#f59e0b" 
+                  strokeWidth={2}
+                  strokeDasharray="5 5"
+                  fillOpacity={0}
+                  activeDot={false}
                 />
               </AreaChart>
             </ResponsiveContainer>

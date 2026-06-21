@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
-import { LayoutDashboard, Receipt, User, Bell, LogOut, Droplet, Menu, X, Sun, Moon } from 'lucide-react'
+import { LayoutDashboard, Receipt, User, Bell, LogOut, Menu, X, Sun, Moon } from 'lucide-react'
 import TopCalendar from '../components/TopCalendar'
+import NWSDBLogo from '../components/NWSDBLogo'
 
 export default function ClientLayout() {
   const [session, setSession] = useState(null)
@@ -26,6 +27,27 @@ export default function ClientLayout() {
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light')
+  }
+
+  const fetchNotifications = async (userId) => {
+    try {
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(10)
+      
+      if (!error && data) {
+        setNotifications(data)
+        setUnreadCount(data.filter(n => !n.is_read).length)
+      } else if (error && error.code === '42P01') {
+         // Silently ignore if notifications table doesn't exist yet
+         console.warn("Notifications table not found.")
+      }
+    } catch (err) {
+      console.error('Error fetching notifications:', err)
+    }
   }
 
   useEffect(() => {
@@ -61,27 +83,6 @@ export default function ClientLayout() {
     }
   }, [])
 
-  const fetchNotifications = async (userId) => {
-    try {
-      const { data, error } = await supabase
-        .from('notifications')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false })
-        .limit(10)
-      
-      if (!error && data) {
-        setNotifications(data)
-        setUnreadCount(data.filter(n => !n.is_read).length)
-      } else if (error && error.code === '42P01') {
-         // Silently ignore if notifications table doesn't exist yet
-         console.warn("Notifications table not found.")
-      }
-    } catch (err) {
-      console.error('Error fetching notifications:', err)
-    }
-  }
-
   const handleLogout = () => {
     navigate('/logout')
   }
@@ -116,10 +117,8 @@ export default function ClientLayout() {
         <div className="h-full flex flex-col">
           {/* Logo */}
           <div className="h-16 flex items-center px-6 border-b border-water-100 dark:border-slate-800">
-            <div className="bg-water-500 p-2 rounded-xl">
-              <Droplet className="w-6 h-6 text-white" />
-            </div>
-            <span className="ml-3 font-bold text-xl text-water-900 dark:text-slate-100 tracking-tight">AquaSync</span>
+            <NWSDBLogo className="w-8 h-8 text-water-600 dark:text-sky-400" />
+            <span className="ml-3 font-black text-xl text-water-900 dark:text-slate-100 tracking-wider">NWSDB</span>
             <button 
               className="ml-auto lg:hidden text-water-400 hover:text-water-600"
               onClick={() => setIsMobileMenuOpen(false)}

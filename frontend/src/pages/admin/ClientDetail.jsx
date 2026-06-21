@@ -86,11 +86,29 @@ export default function ClientDetail() {
 
   const formatAndSetReadings = (rawData) => {
     let unbilledSum = 0
+    const windowSize = 3 // 3-point moving average for trend
     
-    const formatted = rawData.map(d => {
+    const formatted = rawData.map((d, index) => {
       if (!d.is_billed) unbilledSum += Number(d.liters_consumed || 0)
+
+      let trendValue = Number(d.liters_consumed || 0)
+      if (index >= windowSize - 1) {
+        let windowSum = 0
+        for (let i = 0; i < windowSize; i++) {
+          windowSum += Number(rawData[index - i].liters_consumed || 0)
+        }
+        trendValue = windowSum / windowSize
+      } else if (index > 0) {
+        let windowSum = 0
+        for (let i = 0; i <= index; i++) {
+          windowSum += Number(rawData[index - i].liters_consumed || 0)
+        }
+        trendValue = windowSum / (index + 1)
+      }
+
       return {
         ...d,
+        trend_liters: Number(trendValue.toFixed(1)),
         displayDate: new Date(d.recorded_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
       }
     })
@@ -369,31 +387,46 @@ const calculateWaterBill = (totalLiters) => {
               {readings.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={readings} margin={{ top: 5, right: 30, left: 0, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    {/* Engineering Graph Sheet Style Grid */}
+                    <CartesianGrid strokeDasharray="3 3" vertical={true} stroke="#cbd5e1" strokeOpacity={0.6} />
                     <XAxis 
                       dataKey="displayDate" 
                       tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }}
-                      axisLine={false}
-                      tickLine={false}
+                      axisLine={true}
+                      tickLine={true}
                       minTickGap={30}
                     />
                     <YAxis 
                       tick={{ fill: '#64748b', fontSize: 12, fontWeight: 600 }}
-                      axisLine={false}
-                      tickLine={false}
+                      axisLine={true}
+                      tickLine={true}
                     />
                     <Tooltip 
                       contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', padding: '12px' }}
                       itemStyle={{ fontWeight: '800', color: '#1e293b' }}
                       labelStyle={{ color: '#64748b', marginBottom: '4px', fontWeight: 'bold' }}
                     />
+                    {/* Real Data */}
                     <Line 
                       type="stepAfter" 
                       dataKey="liters_consumed" 
+                      name="Actual (L)"
                       stroke="#0ea5e9" 
                       strokeWidth={3}
                       dot={false}
                       activeDot={{ r: 6, fill: '#0284c7', stroke: '#fff', strokeWidth: 3 }}
+                      animationDuration={1000}
+                    />
+                    {/* Trend Data */}
+                    <Line 
+                      type="monotone" 
+                      dataKey="trend_liters" 
+                      name="Trend (SMA)"
+                      stroke="#f59e0b" 
+                      strokeWidth={2}
+                      strokeDasharray="5 5"
+                      dot={false}
+                      activeDot={false}
                       animationDuration={1000}
                     />
                   </LineChart>

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
-import { Droplet, Lock, Mail, Loader2 } from 'lucide-react'
+import { Lock, Mail, Loader2 } from 'lucide-react'
+import NWSDBLogo from '../components/NWSDBLogo'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -62,11 +63,10 @@ export default function Login() {
       {/* Login Card */}
       <div className="glass relative z-10 w-full max-w-md p-8 sm:p-10 rounded-3xl mx-4">
         <div className="flex flex-col items-center mb-8">
-          <div className="bg-water-500 p-3 rounded-2xl shadow-lg shadow-water-500/30 mb-4">
-            <Droplet className="w-8 h-8 text-white" />
-          </div>
-          <h2 className="text-3xl font-extrabold text-water-900 tracking-tight">Welcome Back</h2>
-          <p className="text-water-600 mt-2 text-sm text-center">Sign in to your account to continue</p>
+          <NWSDBLogo className="w-20 h-20 mb-3 text-water-600" />
+          <h1 className="text-3xl font-black text-water-900 tracking-wider">NWSDB</h1>
+          <h2 className="text-xl font-bold text-water-800 tracking-tight mt-1">Welcome Back</h2>
+          <p className="text-water-650 mt-1.5 text-sm text-center font-medium">Sign in to your account to continue</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-6">

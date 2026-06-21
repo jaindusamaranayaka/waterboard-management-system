@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
-import { Users, LayoutDashboard, Settings, Mail, LogOut, ShieldAlert, Menu, X, Sun, Moon, FileText } from 'lucide-react'
+import { Users, LayoutDashboard, Settings, Mail, LogOut, Menu, X, Sun, Moon, FileText } from 'lucide-react'
 import TopCalendar from '../components/TopCalendar'
+import NWSDBLogo from '../components/NWSDBLogo'
 
 export default function AdminLayout() {
   const [session, setSession] = useState(null)
@@ -82,12 +83,10 @@ export default function AdminLayout() {
         <div className="h-full flex flex-col">
           {/* Logo Area */}
           <div className="h-20 flex items-center px-6 bg-slate-950/50 border-b border-slate-800/50">
-            <div className="bg-blue-600 p-2.5 rounded-xl shadow-lg shadow-blue-900/50">
-              <ShieldAlert className="w-6 h-6 text-white" />
-            </div>
+            <NWSDBLogo className="w-10 h-10 text-white" />
             <div className="ml-4">
-              <span className="block font-bold text-lg text-white tracking-wide">Waterboard OS</span>
-              <span className="block text-xs text-blue-400 font-medium tracking-widest uppercase">Admin Server</span>
+              <span className="block font-black text-lg text-white tracking-wider">NWSDB</span>
+              <span className="block text-xs text-blue-450 font-bold tracking-widest uppercase">Waterboard OS</span>
             </div>
           </div>
 

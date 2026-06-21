@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../supabaseClient'
-import { Loader2, Save, Calculator, AlertTriangle, CheckCircle } from 'lucide-react'
+import { Loader2, Save, AlertTriangle, CheckCircle } from 'lucide-react'
 
 export default function SystemSettings() {
   const [loading, setLoading] = useState(true)
@@ -101,30 +101,6 @@ export default function SystemSettings() {
       <form onSubmit={handleSave} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-8 space-y-8">
           
-          {/* Unit Price */}
-          <div className="flex flex-col md:flex-row md:items-center gap-6">
-            <div className="p-4 bg-slate-50 rounded-2xl shrink-0">
-               <Calculator className="w-8 h-8 text-slate-600" />
-            </div>
-            <div className="flex-1">
-              <label className="block text-sm font-bold text-slate-700 uppercase tracking-widest mb-2">Base Unit Rate (Rs.)</label>
-              <p className="text-slate-500 text-sm mb-3">Cost multiplier executed per calculated liter during the Publish Bill transaction loop.</p>
-              <div className="relative max-w-sm">
-                <span className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500 font-bold">Rs.</span>
-                <input
-                  type="number"
-                  step="0.01"
-                  required
-                  className="block w-full pl-12 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-bold text-slate-800 shadow-sm"
-                  value={settings.unit_price}
-                  onChange={(e) => setSettings({ ...settings, unit_price: e.target.value })}
-                />
-              </div>
-            </div>
-          </div>
-
-          <hr className="border-slate-100" />
-
           {/* Alert Threshold */}
           <div className="flex flex-col md:flex-row md:items-center gap-6">
             <div className="p-4 bg-orange-50 rounded-2xl shrink-0 border border-orange-100">

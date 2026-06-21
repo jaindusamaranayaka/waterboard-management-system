@@ -60,7 +60,6 @@ export default function DashboardHome() {
   const [readings, setReadings] = useState([])
   const [loading, setLoading] = useState(true)
   const [totalLiters, setTotalLiters] = useState(0)
-  const [deviceId, setDeviceId] = useState(null)
   const [bills, setBills] = useState([])
   const [tariffs, setTariffs] = useState([])
 
@@ -107,7 +106,6 @@ export default function DashboardHome() {
         const dev = devs && devs.length > 0 ? devs[0] : null;
           
         if (dev && dev.id) {
-          setDeviceId(dev.id)
           
           // 2. Fetch Initial Readings
           await fetchReadings(dev.id)
@@ -175,7 +173,9 @@ export default function DashboardHome() {
   const formatAndSetData = (rawData) => {
     let sum = 0
     const calData = {}
-    const formatted = rawData.map(d => {
+    const windowSize = 3 // 3-point moving average for trendline
+    
+    const formatted = rawData.map((d, index) => {
       const liters = Number(d.liters_consumed || 0)
       sum += liters
       
@@ -183,8 +183,25 @@ export default function DashboardHome() {
       const calKey = `${dateObj.getFullYear()}-${dateObj.getMonth()}-${dateObj.getDate()}`
       calData[calKey] = (calData[calKey] || 0) + liters
 
+      // Trend Calculation (Simple Moving Average)
+      let trendValue = liters
+      if (index >= windowSize - 1) {
+        let windowSum = 0
+        for (let i = 0; i < windowSize; i++) {
+          windowSum += Number(rawData[index - i].liters_consumed || 0)
+        }
+        trendValue = windowSum / windowSize
+      } else if (index > 0) {
+        let windowSum = 0
+        for (let i = 0; i <= index; i++) {
+          windowSum += Number(rawData[index - i].liters_consumed || 0)
+        }
+        trendValue = windowSum / (index + 1)
+      }
+
       return {
         ...d,
+        trend_liters: Number(trendValue.toFixed(1)),
         displayDate: new Date(d.recorded_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
       }
     })
@@ -280,30 +297,45 @@ export default function DashboardHome() {
           {readings.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={readings} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e0f2fe" />
+                {/* Engineering Graph Sheet Style Grid */}
+                <CartesianGrid strokeDasharray="3 3" vertical={true} stroke="#cbd5e1" strokeOpacity={0.6} />
                 <XAxis 
                   dataKey="displayDate" 
-                  axisLine={false} 
-                  tickLine={false} 
+                  axisLine={true} 
+                  tickLine={true} 
                   tick={{ fill: '#0369a1', fontSize: 11 }} 
                   dy={10}
                 />
                 <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
+                  axisLine={true} 
+                  tickLine={true} 
                   tick={{ fill: '#0369a1', fontSize: 11 }}
                 />
                 <Tooltip 
                   contentStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.9)', borderRadius: '12px', borderColor: '#bae6fd', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                   itemStyle={{ color: '#0284c7', fontWeight: 'bold' }}
                 />
+                {/* Real Data (Solid Line with Dots) */}
                 <Line 
                   type="monotone" 
                   dataKey="liters_consumed" 
+                  name="Actual (L)"
                   stroke="#0ea5e9" 
                   strokeWidth={3}
                   dot={{ r: 4, strokeWidth: 2, fill: '#fff', stroke: '#0ea5e9' }}
                   activeDot={{ r: 6, strokeWidth: 0, fill: '#0369a1' }}
+                  animationDuration={1500}
+                />
+                {/* Trend Data (Dashed line, distinct color, no dots) */}
+                <Line 
+                  type="monotone" 
+                  dataKey="trend_liters" 
+                  name="Trend (SMA)"
+                  stroke="#f59e0b" 
+                  strokeWidth={2}
+                  strokeDasharray="5 5"
+                  dot={false}
+                  activeDot={false}
                   animationDuration={1500}
                 />
               </LineChart>
