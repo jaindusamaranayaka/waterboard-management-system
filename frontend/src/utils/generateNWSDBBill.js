@@ -12,35 +12,58 @@ export const generateNWSDBBill = (bill, profile) => {
   
   // --- Header Section & Logo ---
 
-  // Draw Minimalist Water Tank Logo using primitives
-  const centerX = 105;
-  const logoY = 16;
+  // Draw Modern Japanese NWSDB Logo (Faithful to Dashboard SVG)
+  const sx = 93; // top-left x
+  const sy = 10; // top-left y
+  const s = 0.24; // scale multiplier
   
-  // Outer Ring
-  doc.setDrawColor(...primaryBlue);
-  doc.setLineWidth(0.4);
-  doc.circle(centerX, logoY, 11, 'S');
-  
-  // Tank Roof (Triangle)
-  doc.setFillColor(...primaryBlue);
-  doc.triangle(centerX - 6, logoY - 2, centerX + 6, logoY - 2, centerX, logoY - 6, 'F');
-  
-  // Tank Body (Rectangle)
-  doc.rect(centerX - 6, logoY - 2, 12, 4, 'F');
-  
-  // Tank Base (Triangle)
+  // 1. Outer Rings (Ensō-inspired)
+  doc.setDrawColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+  doc.setLineWidth(1.5 * s);
+  doc.circle(sx + 50*s, sy + 50*s, 46*s, 'S'); 
+  doc.setDrawColor(200, 200, 200); // lighter inner ring
+  doc.setLineWidth(1 * s);
+  doc.circle(sx + 50*s, sy + 50*s, 40*s, 'S');
+
+  // 2. Dome Top (Full circle, then erase bottom half)
   doc.setFillColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-  doc.triangle(centerX - 6, logoY + 2, centerX + 6, logoY + 2, centerX, logoY + 5, 'F');
-  
-  // Pillars
-  doc.setLineWidth(0.8);
-  doc.line(centerX - 4, logoY + 2, centerX - 4, logoY + 9);
-  doc.line(centerX, logoY + 5, centerX, logoY + 9);
-  doc.line(centerX + 4, logoY + 2, centerX + 4, logoY + 9);
-  
-  // Cross Brace
-  doc.setLineWidth(0.3);
-  doc.line(centerX - 5, logoY + 6, centerX + 5, logoY + 6);
+  doc.circle(sx + 50*s, sy + 36*s, 20*s, 'F');
+  // Erase bottom half
+  doc.setFillColor(255, 255, 255);
+  doc.rect(sx + 29*s, sy + 36*s, 42*s, 21*s, 'F');
+
+  // 3. Main Tank Band
+  doc.setFillColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+  doc.rect(sx + 30*s, sy + 36*s, 40*s, 8*s, 'F');
+
+  // 4. Tapered Base (Trapezoid = 1 Rect + 2 Triangles)
+  doc.rect(sx + 40*s, sy + 44*s, 20*s, 8*s, 'F'); // Center rect
+  doc.triangle(sx + 30*s, sy + 44*s, sx + 40*s, sy + 44*s, sx + 40*s, sy + 52*s, 'F'); // Left tap
+  doc.triangle(sx + 70*s, sy + 44*s, sx + 60*s, sy + 44*s, sx + 60*s, sy + 52*s, 'F'); // Right tap
+
+  // 5. Pillars & Brace
+  doc.setDrawColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+  doc.setLineWidth(2.5 * s);
+  doc.line(sx + 40*s, sy + 52*s, sx + 40*s, sy + 76*s);
+  doc.line(sx + 50*s, sy + 52*s, sx + 50*s, sy + 76*s);
+  doc.line(sx + 60*s, sy + 52*s, sx + 60*s, sy + 76*s);
+  doc.setLineWidth(1.5 * s);
+  doc.line(sx + 38*s, sy + 64*s, sx + 62*s, sy + 64*s); // Brace
+
+  // 6. Stylized Japanese Water Waves
+  doc.setDrawColor(56, 189, 248); // sky-400
+  doc.setLineWidth(2 * s);
+  // Top wave
+  doc.line(sx + 22*s, sy + 78*s, sx + 36*s, sy + 71*s);
+  doc.line(sx + 36*s, sy + 71*s, sx + 50*s, sy + 78*s);
+  doc.line(sx + 50*s, sy + 78*s, sx + 64*s, sy + 71*s);
+  doc.line(sx + 64*s, sy + 71*s, sx + 78*s, sy + 78*s);
+  // Bottom wave
+  doc.setLineWidth(1.5 * s);
+  doc.line(sx + 32*s, sy + 84*s, sx + 41*s, sy + 79*s);
+  doc.line(sx + 41*s, sy + 79*s, sx + 50*s, sy + 84*s);
+  doc.line(sx + 50*s, sy + 84*s, sx + 59*s, sy + 79*s);
+  doc.line(sx + 59*s, sy + 79*s, sx + 68*s, sy + 84*s);
 
   // Header Text
   doc.setFontSize(16)
