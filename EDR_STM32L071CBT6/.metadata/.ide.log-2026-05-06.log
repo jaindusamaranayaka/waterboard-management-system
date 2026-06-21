@@ -1,0 +1,43 @@
+2026-05-07 00:16:09,712 [INFO] WebApp:189 - Connection lost
+2026-05-07 00:16:10,050 [INFO] WebApp:186 - Connection restablished
+2026-05-07 00:16:11,894 [INFO] WebApp:189 - Connection lost
+2026-05-07 00:16:12,540 [INFO] WebApp:186 - Connection restablished
+2026-05-07 00:16:15,303 [INFO] WebApp:189 - Connection lost
+2026-05-07 00:16:15,644 [INFO] WebApp:186 - Connection restablished
+2026-05-07 00:21:50,041 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 683286400 Bytes (1073741824)
+2026-05-07 00:21:51,887 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 706008096 Bytes (1073741824)
+2026-05-07 00:21:52,324 [INFO] UtilMem:75 - End SaveConfig() Used Memory: 722083712 Bytes (1073741824)
+2026-05-07 00:21:53,027 [INFO] BlockDiagram:2766 - set Specific Code input for plugin: NVIC
+2026-05-07 00:21:53,027 [INFO] BlockDiagram:2766 - set Specific Code input for plugin: USART
+2026-05-07 00:21:53,027 [INFO] BlockDiagram:2766 - set Specific Code input for plugin: TIM1_8L0
+2026-05-07 00:21:53,027 [INFO] BlockDiagram:2766 - set Specific Code input for plugin: SYS
+2026-05-07 00:21:53,028 [INFO] BlockDiagram:2766 - set Specific Code input for plugin: GPIO
+2026-05-07 00:21:53,028 [INFO] BlockDiagram:2766 - set Specific Code input for plugin: RCC
+2026-05-07 00:21:53,028 [INFO] BlockDiagram:2766 - set Specific Code input for plugin: I2C
+2026-05-07 00:21:53,028 [INFO] BlockDiagram:2766 - set Specific Code input for plugin: LPUART
+2026-05-07 00:21:53,030 [INFO] CodeGenerator:807 - code generatio: config db path: C:\ST\STM32CubeIDE_1.16.0\STM32CubeIDE\plugins\com.st.stm32cube.common.mx_6.12.0.202406281431\\db\
+2026-05-07 00:21:53,431 [INFO] CodeEngine:255 - oldGeneratedFile, D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\MXTmpFiles\license.tmp_save
+2026-05-07 00:21:54,189 [INFO] CodeEngine:279 - Generated code: D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\MXTmpFiles\license.tmp
+2026-05-07 00:21:54,443 [INFO] CodeEngine:255 - oldGeneratedFile, D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\MXTmpFiles\gpio.tmp_save
+2026-05-07 00:21:54,649 [INFO] CodeEngine:279 - Generated code: D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\MXTmpFiles\gpio.tmp
+2026-05-07 00:21:55,309 [INFO] CodeEngine:255 - oldGeneratedFile, D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Src\stm32l0xx_it.c_save
+2026-05-07 00:21:55,520 [INFO] CodeEngine:279 - Generated code: D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Src\stm32l0xx_it.c
+2026-05-07 00:21:55,548 [INFO] CodeEngine:255 - oldGeneratedFile, D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Inc\stm32l0xx_it.h_save
+2026-05-07 00:21:55,671 [INFO] CodeEngine:279 - Generated code: D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Inc\stm32l0xx_it.h
+2026-05-07 00:21:55,729 [INFO] CodeEngine:255 - oldGeneratedFile, D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Src\stm32l0xx_hal_msp.c_save
+2026-05-07 00:21:55,943 [INFO] CodeEngine:279 - Generated code: D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Src\stm32l0xx_hal_msp.c
+2026-05-07 00:21:55,971 [INFO] CodeEngine:255 - oldGeneratedFile, D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\MXTmpFiles\system.tmp_save
+2026-05-07 00:21:56,068 [INFO] CodeEngine:279 - Generated code: D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\MXTmpFiles\system.tmp
+2026-05-07 00:21:56,121 [INFO] CodeEngine:311 - oldGeneratedFile, D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Inc\stm32l0xx_hal_conf.h_save
+2026-05-07 00:21:56,262 [INFO] CodeEngine:335 - Generated code: D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Inc\stm32l0xx_hal_conf.h
+2026-05-07 00:21:56,320 [WARN] IPConfigManager:3554 - IP not found : TIM
+2026-05-07 00:21:56,322 [WARN] CodeGenerator:4002 - IP not found : null
+2026-05-07 00:21:56,359 [INFO] CodeEngine:255 - oldGeneratedFile, D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Inc\main.h_save
+2026-05-07 00:21:56,522 [INFO] CodeEngine:279 - Generated code: D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Inc\main.h
+2026-05-07 00:21:56,552 [INFO] CodeEngine:255 - oldGeneratedFile, D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Src\main.c_save
+2026-05-07 00:21:56,812 [INFO] CodeEngine:279 - Generated code: D:\STM32\EDR_STM32L071CBT6\EDR_STM32L071CBT6\Core\Src\main.c
+2026-05-07 00:21:57,330 [INFO] ProjectBuilder:3249 - Time for Copy HAL[1] : 273mS.
+2026-05-07 00:21:57,337 [INFO] ProjectBuilder:4828 - Project Generator version: 4.4.0-B60
+2026-05-07 00:21:57,468 [INFO] ConfigFileManager:1531 - The Die is : DIE447
+2026-05-07 00:21:57,500 [INFO] ApiDbMcu:508 - Load IP Config File for FATFS
+2026-05-07 00:21:57,520 [INFO] ApiDbMcu:508 - Load IP Config File for FREERTOS

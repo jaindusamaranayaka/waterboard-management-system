@@ -14,4 +14,33 @@
   .glass {
     @apply bg-white/70 backdrop-blur-md border border-white/40 shadow-xl;
   }
+  
+  .animate-drop-bounce {
+    animation: drop-bounce 1s infinite;
+  }
+  .animate-drop-ripple {
+    animation: drop-ripple 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes drop-bounce {
+  0%, 100% {
+    transform: translateY(-25%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+@keyframes drop-ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
 }

@@ -5,7 +5,7 @@ import { User, Phone, CheckCircle, Loader2 } from 'lucide-react'
 
 export default function Profile() {
   const { session } = useOutletContext()
-  const [profile, setProfile] = useState({ full_name: '', phone: '' })
+  const [profile, setProfile] = useState({ full_name: '', phone: '', area: '' })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [successMsg, setSuccessMsg] = useState('')
@@ -25,7 +25,7 @@ export default function Profile() {
       
       if (error) throw error
       if (data) {
-        setProfile({ full_name: data.full_name || '', phone: data.phone || '' })
+        setProfile({ full_name: data.full_name || '', phone: data.phone || '', area: data.area || '' })
       }
     } catch (err) {
       console.error('Error fetching profile:', err)
@@ -46,7 +46,8 @@ export default function Profile() {
         .from('profiles')
         .update({ 
           full_name: profile.full_name,
-          phone: profile.phone 
+          phone: profile.phone,
+          area: profile.area
         })
         .eq('id', session.user.id)
 
@@ -127,6 +128,27 @@ export default function Profile() {
                 onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-water-800 mb-2">Registered Area</label>
+            <select
+              className="block w-full px-3 py-3 border border-water-200 rounded-xl focus:ring-2 focus:ring-water-500 focus:border-water-500 bg-white/50 backdrop-blur-sm transition-all sm:text-sm shadow-sm text-water-800 font-medium"
+              value={profile.area}
+              onChange={(e) => setProfile({ ...profile, area: e.target.value })}
+            >
+              <option value="">No Area Selected</option>
+              <option value="Colombo">Colombo</option>
+              <option value="Gampaha">Gampaha</option>
+              <option value="Kalutara">Kalutara</option>
+              <option value="Kandy">Kandy</option>
+              <option value="Galle">Galle</option>
+              <option value="Matara">Matara</option>
+              <option value="Kurunegala">Kurunegala</option>
+              <option value="Anuradhapura">Anuradhapura</option>
+              <option value="Ratnapura">Ratnapura</option>
+              <option value="Jaffna">Jaffna</option>
+            </select>
           </div>
 
           <div className="pt-4 flex justify-end">

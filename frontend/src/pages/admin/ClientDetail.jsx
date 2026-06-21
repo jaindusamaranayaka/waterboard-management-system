@@ -107,17 +107,66 @@ export default function ClientDetail() {
     })
   }
 
+// Progressive NWSDB Sri Lanka Water Board tariff calculation (August 2024 revised rates)
+const calculateWaterBill = (totalLiters) => {
+  const units = totalLiters / 1000.0;
+  let usageCharge = 0;
+  
+  const tiers = [
+    { min: 0, max: 5, rate: 50.00 },
+    { min: 5, max: 10, rate: 70.00 },
+    { min: 10, max: 15, rate: 90.00 },
+    { min: 15, max: 20, rate: 100.00 },
+    { min: 20, max: 25, rate: 120.00 },
+    { min: 25, max: 30, rate: 150.00 },
+    { min: 30, max: 40, rate: 170.00 },
+    { min: 40, max: 50, rate: 195.00 },
+    { min: 50, max: 75, rate: 225.00 },
+    { min: 75, max: 100, rate: 250.00 },
+    { min: 100, max: Infinity, rate: 280.00 }
+  ];
+  
+  let remainingUnits = units;
+  for (const tier of tiers) {
+    const tierSize = tier.max - tier.min;
+    if (remainingUnits > 0) {
+      const unitsInThisTier = Math.min(remainingUnits, tierSize);
+      usageCharge += unitsInThisTier * tier.rate;
+      remainingUnits -= unitsInThisTier;
+    } else {
+      break;
+    }
+  }
+  
+  let serviceCharge = 300.00;
+  if (units <= 5) serviceCharge = 300.00;
+  else if (units <= 10) serviceCharge = 300.00;
+  else if (units <= 15) serviceCharge = 300.00;
+  else if (units <= 20) serviceCharge = 400.00;
+  else if (units <= 25) serviceCharge = 500.00;
+  else if (units <= 30) serviceCharge = 600.00;
+  else if (units <= 40) serviceCharge = 1500.00;
+  else if (units <= 50) serviceCharge = 3000.00;
+  else if (units <= 75) serviceCharge = 3500.00;
+  else if (units <= 100) serviceCharge = 4000.00;
+  else serviceCharge = 4500.00;
+  
+  const totalAmount = usageCharge + serviceCharge;
+  return {
+    units,
+    usageCharge,
+    serviceCharge,
+    totalAmount
+  };
+};
+
   const handlePublishBill = async () => {
     if (unbilledTotal <= 0 || !device?.id) return
     setPublishing(true)
     setPublishSuccess('')
 
     try {
-      // 1. Fetch exact Unit Price configuration
-      const { data: settings } = await supabase.from('settings').select('unit_price').eq('id', 1).single()
-      const rate = settings?.unit_price || 0.05 
-
-      // 2. Fetch specific unbilled rows mapping to the specific device
+      // 1. Fetch specific unbilled rows mapping to the specific device
       const { data: unbilledRows } = await supabase.from('readings').select('id, liters_consumed').eq('device_id', device.id).eq('is_billed', false)
       if (!unbilledRows || unbilledRows.length === 0) {
         setPublishing(false)
@@ -125,9 +174,12 @@ export default function ClientDetail() {
       }
 
       const finalSum = unbilledRows.reduce((a, b) => a + Number(b.liters_consumed || 0), 0)
-      const cost = finalSum * rate
+      
+      // Calculate using new progressive rate structure
+      const billDetails = calculateWaterBill(finalSum)
+      const cost = billDetails.totalAmount
 
-      // 3. Generate Bill
+      // 2. Generate Bill
       const { error: billError } = await supabase.from('bills').insert({
         client_id: id,
         amount: cost,
@@ -135,7 +187,7 @@ export default function ClientDetail() {
       })
       if (billError) throw billError
 
-      // 4. Update those exact rows to block double-billing
+      // 3. Update those exact rows to block double-billing
       const idsToMark = unbilledRows.map(r => r.id)
       
       const { error: updateError } = await supabase
@@ -145,7 +197,7 @@ export default function ClientDetail() {
 
       if (updateError) throw updateError
 
-      setPublishSuccess(`Successfully billed ${finalSum}L for Rs. ${cost.toLocaleString(undefined, {minimumFractionDigits:2})}`)
+      setPublishSuccess(`Successfully billed ${finalSum.toFixed(1)}L (${billDetails.units.toFixed(2)} units) for Rs. ${cost.toLocaleString(undefined, {minimumFractionDigits:2})} (Usage: Rs. ${billDetails.usageCharge.toFixed(2)}, Service Charge: Rs. ${billDetails.serviceCharge.toFixed(2)})`)
       
       // Refresh context entirely
       fetchClientData(id)

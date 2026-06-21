@@ -1,0 +1,4 @@
+2026-05-09 01:32:24,294 [ERROR] ConfigurationRetriever:142 - IOException on connection: sw-center.st.com
+2026-05-09 01:32:24,318 [ERROR] ConfigurationRetriever:142 - IOException on connection: sw-center.st.com
+2026-05-09 01:32:24,322 [ERROR] ConfigurationRetriever:142 - IOException on connection: sw-center.st.com
+2026-05-09 01:32:25,546 [ERROR] LogOutputStream:75 - [STDERR_REDIRECT] 

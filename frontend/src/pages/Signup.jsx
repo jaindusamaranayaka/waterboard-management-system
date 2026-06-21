@@ -11,6 +11,7 @@ export default function Signup() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
+  const [area, setArea] = useState('Colombo')
   const [adminCode, setAdminCode] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -59,7 +60,8 @@ export default function Signup() {
           data: {
             full_name: fullName,
             phone: phone,
-            role: sanitizedRole 
+            role: sanitizedRole,
+            area: sanitizedRole === 'client' ? area : null
           }
         }
       })
@@ -189,6 +191,29 @@ export default function Signup() {
                     onChange={(e) => setPhone(e.target.value)}
                   />
                 </div>
+              </div>
+            )}
+
+            {role === 'client' && (
+              <div>
+                <label className="block text-sm font-medium text-water-800 mb-1">Registered Area *</label>
+                <select
+                  required
+                  className="block w-full px-3 py-2.5 border border-water-200 rounded-xl focus:ring-2 focus:ring-water-500 focus:border-water-500 bg-white/60 backdrop-blur-sm transition-all sm:text-sm text-water-800 font-medium"
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
+                >
+                  <option value="Colombo">Colombo</option>
+                  <option value="Gampaha">Gampaha</option>
+                  <option value="Kalutara">Kalutara</option>
+                  <option value="Kandy">Kandy</option>
+                  <option value="Galle">Galle</option>
+                  <option value="Matara">Matara</option>
+                  <option value="Kurunegala">Kurunegala</option>
+                  <option value="Anuradhapura">Anuradhapura</option>
+                  <option value="Ratnapura">Ratnapura</option>
+                  <option value="Jaffna">Jaffna</option>
+                </select>
               </div>
             )}
 

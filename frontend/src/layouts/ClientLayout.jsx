@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
-import { LayoutDashboard, Receipt, User, Bell, LogOut, Droplet, Menu, X } from 'lucide-react'
+import { LayoutDashboard, Receipt, User, Bell, LogOut, Droplet, Menu, X, Sun, Moon } from 'lucide-react'
+import TopCalendar from '../components/TopCalendar'
 
 export default function ClientLayout() {
   const [session, setSession] = useState(null)
@@ -9,8 +10,23 @@ export default function ClientLayout() {
   const [notifications, setNotifications] = useState([])
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
+  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light')
   const navigate = useNavigate()
   const location = useLocation()
+
+  // Theme synchronization
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark')
+    } else {
+      document.documentElement.classList.remove('dark')
+    }
+    localStorage.setItem('theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light')
+  }
 
   useEffect(() => {
     let channel;
@@ -66,9 +82,8 @@ export default function ClientLayout() {
     }
   }
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut()
-    navigate('/login')
+  const handleLogout = () => {
+    navigate('/logout')
   }
 
   const navItems = [
@@ -78,7 +93,6 @@ export default function ClientLayout() {
   ]
 
   // If we don't have a session, we shouldn't render the dashboard context
-  // Usually this would be handled by a ProtectedRoute wrapper, but we'll inline a quick check
   useEffect(() => {
     const checkUser = async () => {
       const { data: { user } } = await supabase.auth.getUser()
@@ -88,7 +102,7 @@ export default function ClientLayout() {
   }, [navigate, location.pathname])
 
   return (
-    <div className="min-h-screen bg-water-50 flex">
+    <div className="min-h-screen bg-water-50 dark:bg-slate-950 flex transition-colors text-slate-800 dark:text-slate-200">
       {/* Mobile Sidebar Overlay */}
       {isMobileMenuOpen && (
         <div 
@@ -98,14 +112,14 @@ export default function ClientLayout() {
       )}
 
       {/* Sidebar Navigation */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-water-100 transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:block ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-900 border-r border-water-100 dark:border-slate-800 transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:block ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="h-full flex flex-col">
           {/* Logo */}
-          <div className="h-16 flex items-center px-6 border-b border-water-100">
+          <div className="h-16 flex items-center px-6 border-b border-water-100 dark:border-slate-800">
             <div className="bg-water-500 p-2 rounded-xl">
               <Droplet className="w-6 h-6 text-white" />
             </div>
-            <span className="ml-3 font-bold text-xl text-water-900 tracking-tight">AquaSync</span>
+            <span className="ml-3 font-bold text-xl text-water-900 dark:text-slate-100 tracking-tight">AquaSync</span>
             <button 
               className="ml-auto lg:hidden text-water-400 hover:text-water-600"
               onClick={() => setIsMobileMenuOpen(false)}
@@ -128,8 +142,8 @@ export default function ClientLayout() {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`flex items-center px-4 py-3 rounded-xl font-medium transition-all ${
                     isActive 
-                      ? 'bg-water-50 text-water-700' 
-                      : 'text-water-600 hover:bg-water-50 hover:text-water-900'
+                      ? 'bg-water-50 dark:bg-slate-800 text-water-700 dark:text-white' 
+                      : 'text-water-600 dark:text-slate-400 hover:bg-water-50 dark:hover:bg-slate-800 hover:text-water-900 dark:hover:text-white'
                   }`}
                 >
                   <Icon className={`w-5 h-5 mr-3 ${isActive ? 'text-water-600' : 'text-water-400'}`} />
@@ -140,10 +154,10 @@ export default function ClientLayout() {
           </nav>
 
           {/* Bottom Area */}
-          <div className="p-4 border-t border-water-100">
+          <div className="p-4 border-t border-water-100 dark:border-slate-800">
             <button
               onClick={handleLogout}
-              className="flex items-center w-full px-4 py-3 text-red-600 hover:bg-red-50 rounded-xl transition-colors font-medium text-sm"
+              className="flex items-center w-full px-4 py-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-xl transition-colors font-medium text-sm"
             >
               <LogOut className="w-5 h-5 mr-3" />
               Sign Out
@@ -155,7 +169,7 @@ export default function ClientLayout() {
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Header */}
-        <header className="h-16 bg-white/70 backdrop-blur-md border-b border-water-100 flex items-center justify-between px-4 sm:px-6 z-30 sticky top-0">
+        <header className="h-16 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md border-b border-water-100 dark:border-slate-800 flex items-center justify-between px-4 sm:px-6 z-30 sticky top-0 transition-colors">
           <div className="flex items-center">
             <button
               className="lg:hidden p-2 mr-4 text-water-500 hover:text-water-700 rounded-lg focus:outline-none focus:bg-water-50"
@@ -163,16 +177,26 @@ export default function ClientLayout() {
             >
               <Menu className="w-6 h-6" />
             </button>
-            <h1 className="text-xl font-semibold text-water-900 capitalize hidden sm:block">
+            <h1 className="text-xl font-semibold text-water-900 dark:text-slate-100 capitalize hidden sm:block">
               {location.pathname === '/dashboard' ? 'Overview' : location.pathname.split('/').pop()}
             </h1>
           </div>
 
           <div className="flex items-center space-x-4">
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-full border border-water-100 dark:border-slate-800 hover:bg-water-50 dark:hover:bg-slate-800 text-water-500 dark:text-slate-400 transition-colors"
+              title="Toggle Light/Dark Theme"
+            >
+              {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+            </button>
+
+            <TopCalendar />
+
             <div className="relative">
               <button 
                 onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-                className="relative p-2 text-water-500 hover:text-water-700 hover:bg-water-50 rounded-full transition-colors focus:outline-none"
+                className="relative p-2 text-water-500 dark:text-slate-400 hover:text-water-700 hover:bg-water-50 dark:hover:bg-slate-800 rounded-full transition-colors focus:outline-none"
               >
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
@@ -187,23 +211,23 @@ export default function ClientLayout() {
                     className="fixed inset-0 z-40" 
                     onClick={() => setIsNotificationsOpen(false)} 
                   />
-                  <div className="absolute right-0 mt-2 w-80 bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border border-water-100 overflow-hidden z-50">
-                    <div className="p-4 border-b border-water-100 bg-water-50/50 flex justify-between items-center">
-                      <h3 className="font-bold text-water-900">Notifications</h3>
+                  <div className="absolute right-0 mt-2 w-80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl shadow-xl border border-water-100 dark:border-slate-800 overflow-hidden z-50">
+                    <div className="p-4 border-b border-water-100 dark:border-slate-800 bg-water-50/50 dark:bg-slate-950/50 flex justify-between items-center">
+                      <h3 className="font-bold text-water-900 dark:text-slate-100">Notifications</h3>
                       {unreadCount > 0 && (
-                        <span className="bg-water-200 text-water-800 text-xs font-bold px-2 py-1 rounded-full">
+                        <span className="bg-water-200 dark:bg-slate-800 text-water-800 dark:text-slate-250 text-xs font-bold px-2 py-1 rounded-full">
                           {unreadCount} New
                         </span>
                       )}
                     </div>
                     <div className="max-h-80 overflow-y-auto">
                       {notifications.length > 0 ? (
-                        <div className="divide-y divide-water-50">
+                        <div className="divide-y divide-water-50 dark:divide-slate-800">
                           {notifications.map(n => (
-                            <div key={n.id} className={`p-4 hover:bg-water-50 transition-colors ${!n.is_read ? 'bg-water-50/50 border-l-4 border-water-500' : ''}`}>
-                              <p className="text-sm font-medium text-water-900 mb-1">{n.title || 'System Alert'}</p>
-                              <p className="text-sm text-water-600 line-clamp-2">{n.message}</p>
-                              <span className="text-xs text-water-400 mt-2 block font-medium">
+                            <div key={n.id} className={`p-4 hover:bg-water-50 dark:hover:bg-slate-850 transition-colors ${!n.is_read ? 'bg-water-50/50 dark:bg-slate-800/20 border-l-4 border-water-500' : ''}`}>
+                              <p className="text-sm font-medium text-water-900 dark:text-slate-100 mb-1">{n.title || 'System Alert'}</p>
+                              <p className="text-sm text-water-600 dark:text-slate-400 line-clamp-2">{n.message}</p>
+                              <span className="text-xs text-water-400 dark:text-slate-500 mt-2 block font-medium">
                                 {new Date(n.created_at).toLocaleDateString()}
                               </span>
                             </div>
@@ -211,11 +235,11 @@ export default function ClientLayout() {
                         </div>
                       ) : (
                         <div className="p-8 text-center flex flex-col items-center justify-center">
-                          <div className="bg-water-100 p-3 rounded-full mb-3">
-                            <Bell className="w-6 h-6 text-water-400" />
+                          <div className="bg-water-100 dark:bg-slate-800 p-3 rounded-full mb-3">
+                            <Bell className="w-6 h-6 text-water-400 dark:text-slate-500" />
                           </div>
-                          <p className="text-water-600 font-medium">You're all caught up!</p>
-                          <p className="text-sm text-water-400 mt-1">No new notifications to display.</p>
+                          <p className="text-water-600 dark:text-slate-300 font-medium">You're all caught up!</p>
+                          <p className="text-sm text-water-400 dark:text-slate-550 mt-1">No new notifications to display.</p>
                         </div>
                       )}
                     </div>
@@ -224,14 +248,17 @@ export default function ClientLayout() {
               )}
             </div>
 
-            <div className="w-8 h-8 rounded-full bg-water-200 border border-water-300 flex items-center justify-center text-water-700 font-bold text-sm">
+            <NavLink 
+              to="/dashboard/profile"
+              className="w-8 h-8 rounded-full bg-water-200 border border-water-300 flex items-center justify-center text-water-700 font-bold text-sm hover:bg-water-300 transition-colors cursor-pointer"
+            >
               {session?.user?.email?.charAt(0).toUpperCase() || 'U'}
-            </div>
+            </NavLink>
           </div>
         </header>
 
         {/* Scrollable Page Outlet */}
-        <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
+        <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8 dark:bg-slate-950 transition-colors">
           <div className="max-w-6xl mx-auto">
             <Outlet context={{ session }} />
           </div>
